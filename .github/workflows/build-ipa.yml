@@ -37,6 +37,7 @@ jobs:
 
           test -d Polyfills
 
+
       - name: Build unsigned iOS app
         shell: bash
         run: |
@@ -54,14 +55,11 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-          APP_PATH="$(find "$HOME/Library/Developer/Xcode/DerivedData" \
-            -type d \
-            -path '*/Build/Products/Release-iphoneos/ClaudeLegacy.app' \
-            -print -quit)"
+          APP_PATH="$PWD/build/Release-iphoneos/ClaudeLegacy.app"
 
-          if [ -z "$APP_PATH" ]; then
+          if [ ! -d "$APP_PATH" ]; then
             echo "::error::ClaudeLegacy.app was not produced"
-            find "$HOME/Library/Developer/Xcode/DerivedData" -name '*.app'
+            find build -name '*.app' -print
             exit 1
           fi
 
@@ -69,8 +67,8 @@ jobs:
           cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/"
 
           cd "$RUNNER_TEMP/ipa"
-          /usr/bin/zip -qr ClaudeLegacy-unsigned.ipa Payload
-  
+          /usr/bin/zip -qr ClaudeLegacy.ipa Payload
+
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
