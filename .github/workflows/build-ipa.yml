@@ -49,17 +49,19 @@ jobs:
             -target ClaudeLegacy \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath "$RUNNER_TEMP/ClaudeLegacyDerived" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
 
-          APP_PATH="$RUNNER_TEMP/ClaudeLegacyDerived/Build/Products/Release-iphoneos/ClaudeLegacy.app"
+          APP_PATH="$(find "$HOME/Library/Developer/Xcode/DerivedData" \
+            -type d \
+            -path '*/Build/Products/Release-iphoneos/ClaudeLegacy.app' \
+            -print -quit)"
 
-          if [ ! -d "$APP_PATH" ]; then
+          if [ -z "$APP_PATH" ]; then
             echo "::error::ClaudeLegacy.app was not produced"
-            find "$RUNNER_TEMP/ClaudeLegacyDerived" -maxdepth 8 -name '*.app' -print
+            find "$HOME/Library/Developer/Xcode/DerivedData" -name '*.app'
             exit 1
           fi
 
@@ -68,6 +70,7 @@ jobs:
 
           cd "$RUNNER_TEMP/ipa"
           /usr/bin/zip -qr ClaudeLegacy-unsigned.ipa Payload
+  
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
